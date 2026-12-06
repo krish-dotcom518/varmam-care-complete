@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Varmam.Care — Therapy Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1faf3;--fg:#10281a;--mut:#5d7565;--card:#fff;--bd:#d5e7da;--pri:#14532d;--glow:#22c55e;--acc:#dcf3e2;--warn:#b45309;--bad:#b91c1c;--dark:#0b1f14;
+--sans:Inter,system-ui,sans-serif;--disp:Poppins,Inter,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--sans);background:var(--bg);color:var(--fg)}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.02em;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.hide{display:none!important}
+.btn{border:0;border-radius:12px;padding:10px 18px;background:var(--pri);color:#fff;font-weight:600}
+.btn:hover{background:#0f4424}.btn.ghost{background:transparent;color:var(--pri);border:1px solid var(--bd)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:9px}.btn.red{background:var(--bad)}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:11px;background:#fff;color:var(--fg)}
+label{display:block;font-size:12px;font-weight:500;color:var(--mut);margin:12px 0 4px}
+/* auth screens */
+.auth{min-height:100%;display:grid;grid-template-columns:1fr 1fr}
+.auth .brand{background:linear-gradient(160deg,#0f3d22,#14532d 60%,#1b6b3a);color:#eafbef;padding:56px;display:flex;flex-direction:column;justify-content:space-between}
+.brand h1{font-size:40px;line-height:1.1;max-width:12ch}.brand p{max-width:34ch;color:#b8e3c4}
+.auth form{align-self:center;justify-self:center;width:min(400px,88%);padding:32px 0}
+.auth form h2{font-size:26px;margin-bottom:4px}.auth form .btn{width:100%;margin-top:20px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* app */
+header{display:flex;gap:12px;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header h2{font-size:18px;color:var(--pri);margin-right:auto}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;background:var(--acc);font-size:13px;font-weight:500}
+.dot{width:9px;height:9px;border-radius:50%;background:#9ca3af}.dot.on{background:var(--glow);box-shadow:0 0 0 4px #22c55e30}.dot.rec{background:#ef4444;box-shadow:0 0 0 4px #ef444430}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--bd)}
+nav button{background:none;border:0;padding:12px 16px;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
+nav button.on{color:var(--pri);border-color:var(--glow)}
+main{padding:20px 24px;max-width:1280px;margin:auto}
+.grid{display:grid;grid-template-columns:minmax(300px,1.15fr) minmax(280px,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px}
+.card h3{font-size:15px;margin-bottom:10px}
+.heatwrap{background:var(--dark);border-radius:18px;padding:18px;color:#d9f3e1}
+#heat,.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#heat div,.mini div{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-size:11px;color:#0006;font-weight:600;transition:background .08s}
+.mini{gap:2px;width:150px}.mini div{border-radius:3px;font-size:0}
+.legend{height:10px;border-radius:6px;margin-top:14px;background:linear-gradient(90deg,#1e1e28 0,#1e1e28 3%,#00f,#0ff 25%,#0f0 50%,#ff0 75%,#f00)}
+.scale{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12px;color:#a7d4b4}
+.scale input[type=range]{padding:0;accent-color:#22c55e}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.stat small{color:var(--mut);display:block}.stat b{font:600 28px var(--disp);letter-spacing:-.03em}.stat b span{font-size:14px;color:var(--mut);font-weight:500}
+.stat.big{grid-column:span 2;background:var(--pri);color:#fff;border:0}.stat.big small{color:#a9dcb8}.stat.big b{font-size:44px}
+.bar{height:8px;border-radius:5px;background:var(--acc);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--glow);width:0}
+.below{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px}
+canvas{width:100%;height:150px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{background:var(--acc);color:var(--pri);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:500}
+.seg{display:flex;border:1px solid var(--bd);border-radius:11px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:9px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--pri);color:#fff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bd);font-size:13px}th{color:var(--mut);font-weight:500}
+tr.click{cursor:pointer}tr.click:hover{background:var(--acc)}
+.modal{position:fixed;inset:0;background:#06140d99;display:grid;place-items:center;padding:16px;z-index:9}
+.modal>div{background:#fff;border-radius:20px;padding:24px;width:min(520px,100%);max-height:92vh;overflow:auto}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;z-index:10;max-width:340px}
+.warn{color:var(--warn);font-weight:600}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.auth .brand{padding:28px}.grid,.below{grid-template-columns:1fr}main{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<!-- LOGIN -->
+<section id="vLogin" class="auth hide">
+ <div class="brand"><h2 style="font-size:20px">Varmam.Care</h2><div><h1>See every touch of the therapy.</h1><p style="margin-top:14px">Live pressure map, session timing and a record of every treatment.</p></div><small>Assistive device for varmam therapy</small></div>
+ <form id="fLogin"><h2>Practitioner sign in</h2><p style="color:var(--mut);margin:0">Use your clinic credentials.</p>
+  <label for="uName">Name</label><input id="uName" required autocomplete="username">
+  <label for="uPass">Password</label><input id="uPass" type="password" required minlength="4" autocomplete="current-password">
+  <button class="btn">Sign in</button></form>
+</section>
+
+<!-- PATIENT -->
+<section id="vPatient" class="auth hide">
+ <div class="brand"><h2 style="font-size:20px">Varmam.Care</h2><div><h1>Who is being treated today?</h1><p style="margin-top:14px">Therapy type and varmam point are asked when the therapy switch is turned on.</p></div><small id="pracName"></small></div>
+ <form id="fPatient"><h2>Patient details</h2>
+  <label for="pName">Patient name</label><input id="pName" required>
+  <div class="row2"><div><label for="pAge">Age</label><input id="pAge" type="number" min="0" max="120" required></div>
+  <div><label for="pGender">Gender</label><select id="pGender"><option>Female</option><option>Male</option><option>Other</option></select></div></div>
+  <label for="pLoc">Location</label><input id="pLoc" required placeholder="City / clinic">
+  <button class="btn">Open dashboard</button></form>
+</section>
+
+<!-- APP -->
+<div id="vApp" class="hide">
+ <header>
+  <h2>Varmam.Care</h2>
+  <span class="pill" id="hPatient"></span>
+  <span class="pill"><span class="dot" id="hDot"></span><span id="hLink">Not connected</span></span>
+  <span class="pill" id="hBat">Battery —</span>
+  <button class="btn ghost sm" id="bPatient">Change patient</button>
+  <button class="btn ghost sm" id="bOut">Sign out</button>
+ </header>
+ <nav><button data-t="live" class="on">Live</button><button data-t="sessions">Sessions</button><button data-t="conn">Connection</button></nav>
+ <main>
+ <div id="tLive">
+  <div class="grid">
+   <div class="heatwrap"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="font-family:var(--disp)">Pressure map (6 × 6)</b><span id="recTag" class="pill" style="background:#143d24;color:#d9f3e1"><span class="dot"></span>Live</span></div>
+    <div id="heat"></div><div class="legend"></div>
+    <div class="scale"><span>0</span><input type="range" id="scale" min="100" max="4095" value="1500" style="flex:1" aria-label="Heat scale maximum"><span id="scaleV">1500</span><label style="margin:0;color:#a7d4b4;display:flex;gap:5px;align-items:center"><input type="checkbox" id="auto" style="width:auto">Auto</label></div></div>
+   <div>
+    <div class="stats">
+     <div class="stat big"><small>Therapy timer</small><b id="timer">00:00</b><small id="timerSub">Switch is off</small></div>
+     <div class="stat"><small>Predicted pressure</small><b id="mass">0.0<span> g</span></b><small id="massNote">&nbsp;</small></div>
+     <div class="stat"><small>Total ADC sum</small><b id="sum">0</b></div>
+     <div class="stat"><small>Max ADC</small><b id="max">0</b></div>
+     <div class="stat"><small>Active taxels</small><b id="act">0<span> / 36</span></b></div>
+     <div class="stat"><small>Battery</small><b id="bat">—<span> V</span></b><div class="bar"><i id="batBar"></i></div><small id="batNote">&nbsp;</small></div>
+     <div class="stat"><small>Connection mode</small><b id="mode" style="font-size:22px">—</b><small id="modeNote">&nbsp;</small></div>
+    </div></div>
+  </div>
+  <div class="below">
+   <div class="card"><h3>Predicted pressure, last 60 s</h3><canvas id="chart" width="700" height="150"></canvas></div>
+   <div class="card"><h3>Current therapy</h3><div id="therapyBox"><p style="color:var(--mut);margin:0">No session running. Turn the therapy switch on to start.</p></div></div>
+  </div>
+ </div>
+
+ <div id="tSessions" class="hide card"><div style="display:flex;gap:8px;margin-bottom:10px"><h3 style="margin-right:auto;align-self:center">Saved therapy sessions</h3>
+  <button class="btn ghost sm" id="expCsv">Export CSV</button><button class="btn ghost sm" id="expJson">Export JSON</button></div>
+  <div style="overflow:auto"><table><thead><tr><th>Started</th><th>Patient</th><th>Therapy</th><th>Varmam point</th><th>Duration</th><th>Peak (g)</th><th>Via</th></tr></thead><tbody id="sRows"></tbody></table></div>
+  <p id="sEmpty" style="color:var(--mut)">No sessions yet. They save automatically when the therapy switch is turned off.</p></div>
+
+ <div id="tConn" class="hide card" style="max-width:640px"><h3>Connect to the device</h3>
+  <div class="seg" id="seg"><button data-m="WIFI" class="on">Wi-Fi</button><button data-m="USB">USB</button><button data-m="BLE">Bluetooth</button></div>
+  <div id="cWifi"><label for="srv">Relay server address</label><input id="srv"><p style="color:var(--mut);font-size:13px">Run <code>python server.py</code>. The device posts to it over Wi-Fi.</p></div>
+  <p id="cUsb" class="hide" style="color:var(--mut)">Plug in the ESP32 and pick its port (Chrome or Edge). Sends <code>MODE:USB</code>.</p>
+  <p id="cBle" class="hide" style="color:var(--mut)">Pick <b>Varmam_SEN0704_Node</b> (Chrome or Edge). Sends <code>MODE:BLE</code>.</p>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="bConn">Connect</button><button class="btn ghost" id="bDisc">Disconnect</button><button class="btn ghost" id="bSd" title="Ask the device to resend records saved on its SD card">Sync SD card</button></div>
+  <hr style="border:0;border-top:1px solid var(--bd);margin:20px 0"><h3>No hardware?</h3>
+  <p style="color:var(--mut);margin:4px 0 10px">Run simulated data to try the dashboard.</p><button class="btn ghost" id="bDemo">Start demo</button></div>
+ </main>
+</div>
+
+<!-- THERAPY POPUP -->
+<div class="modal hide" id="mTherapy"><form id="fTherapy"><h2>Therapy started</h2><p style="color:var(--mut);margin:2px 0 0">Tell us what is being done so this session is recorded correctly.</p>
+ <label for="tType">Therapy type</label><select id="tType"><option>Varmam therapy</option><option>Thokkanam</option><option>Physiotherapy</option><option>Other</option></select>
+ <label for="tPoint">Varmam point</label><input id="tPoint" list="pts" placeholder="Search by name or region" autocomplete="off"><datalist id="pts"></datalist>
+ <div id="tInfo" class="chips"></div>
+ <div style="display:flex;gap:8px;margin-top:20px"><button class="btn" style="flex:1">Start tracking</button><button type="button" class="btn ghost" id="tSkip">Skip for now</button></div></form></div>
+<div class="modal hide" id="mDetail"><div id="dBody"></div></div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+const POINTS=[[1,"Thilartha Kalam","Head",["Amartthal","Thadaval"]],[2,"Natchathira Kalam","Neck",["Thadaval","Thattal"]],[3,"Kondaikolli Varmam","Chest",["Amartthal","Oothu Varmam"]],[4,"Adappa Kalam","Arm",["Thadaval","Amartthal"]],[5,"Sumai Kalam","Leg",["Thattal","Thadaval"]],[6,"Komberi Mookku","Back",["Amartthal","Thadaval"]],[7,"Kazhuthu Kalam","Neck",["Thadaval","Oothu Varmam"]],[8,"Mudicchu Varmam","Neck / C7 Vertebra",["Thadaval","Amartthal"]],[9,"Kakkatai Kaalam","Supraclavicular Fossa",["Amartthal","Thadaval"]],[10,"Kaichulukki Varmam","Upper Back / Spinal Region",["Amartthal","Thattal"]],[11,"Chippi Varmam","Upper Back",["Thadaval","Amartthal"]],[12,"Savvu Varmam","Upper Arm",["Amartthal","Thadaval"]],[13,"Manibandha Varmam","Wrist Joint",["Amartthal","Thadaval"]],[14,"Panchamuga Varmam","Knee / Patella",["Thadaval","Amartthal"]],[15,"Moottu Varmam","Popliteal Fossa",["Amartthal","Thattal"]],[16,"Komberi Kalam","Lower Leg",["Amartthal","Thadaval"]],[17,"Kaal Sanni Adangal","Toe Junction",["Amartthal","Thattal"]],[18,"Ullankaal Vellai Varmam","Plantar Region",["Amartthal","Thadaval"]],[19,"Kavuli Kalam","Between Thumb and Index Finger",["Amartthal","Thattal"]],[20,"Pulimuthadangal","Big Toe",["Amartthal","Thadaval"]],[21,"Pidari Kalam","Occipital Region",["Thadaval","Amartthal"]],[22,"Mooku Varmam","Nasal Region",["Oothu Varmam","Thadaval"]],[23,"Sevikutri Varmam","Ear Region",["Thadaval","Amartthal"]],[24,"Kannadi Kalam","Forehead",["Amartthal","Thadaval"]],[25,"Mannai Varmam","Jaw Region",["Thadaval","Thattal"]],[26,"Urumi Kalam","Chest Side",["Amartthal","Oothu Varmam"]],[27,"Vattakannu Varmam","Eye Region",["Thadaval","Oothu Varmam"]],[28,"Ner Varmam","Spinal Column",["Amartthal","Thadaval"]],[29,"Kai Kavuli","Palm Region",["Thadaval","Amartthal"]],[30,"Kudhirai Mugha Varmam","Ankle Region",["Amartthal","Thattal"]],[31,"Sakthi Varmam (Karai Varmam)","Upper Chest / Below Clavicle",["Lateral Pressing"]],[32,"Vilangu Varmam","Chest Hollow Below Clavicle",["Outward Rotation Pressing","Inward Rotation Pressing"]],[33,"Manipuraga Adangal","Lower Abdomen / Below Navel",["Amarthi Thukkal"]],[34,"Netti Varmam","C7 Vertebra Lateral Region",["Thumb Pressure","Kazhuthu Thadaval Murai"]],[35,"Puja Varmam","Acromioclavicular Joint",["Intermittent Thumb Pressure"]],[36,"Kai Kuzhi Varmam","Posterior Axillary Fold",["Thumb Pressure","Upward Hold"]],[37,"Kai Puja Poruthu Varmam","Anterior Axillary Fold",["Thumb Pressure","Upward Hold"]],[38,"Aththi Kanthari Varmam","Chest / Superolateral to Nipple",["Clockwise Rotation"]],[39,"Agaththu Varmam","Center of Armpit",["Ring Finger Pressure","Upward Hold"]],[40,"Nenju Nadukku Maru Varmam","Thoracic Spine Region",["Clockwise Rotation"]],[41,"Sippi Thongu Thasai Varmam","Below Inferior Angle of Scapula",["Upward and Downward Pressure"]],[42,"Mun Puya Nadukku Varmam","Center of Arm",["Intermittent Thumb Pressure"]],[43,"Mulangai Mun Nadukku Varmam","Center of Forearm",["Intermittent Thumb Pressure"]],[44,"Anaankaalam","Lateral Canthus of Eye",["Pressure Manipulation"]],[45,"Kannadikaalam","Between Eyebrows and Nose",["Pressure Manipulation"]],[46,"Minvettikaalam","Wing of Nose and Cheek Bone",["Pressure Manipulation"]],[47,"Soondikaalam","Tip of Nose",["Pressure Manipulation"]],[48,"Thummikaalam","Suprasternal Notch",["Pressure Manipulation"]],[49,"Valamoorthikaalam","Between Cheek Bone and Nasal Bone",["Pressure Manipulation"]],[50,"Aanthai Varmam","Upper Limb",["Amartthal"]],[51,"Asaivu Varmam","Shoulder Region",["Thadaval"]],[52,"Dhakshanai Kaalam","Hand",["Amartthal"]],[53,"Kocchal Varmam","Armpit",["Thadaval"]],[54,"Kanankai Varmam","Wrist",["Amartthal"]],[55,"Kannu Varmam","Finger Nails",["Thadaval"]],[56,"Kirayal Varmam","Arm",["Amartthal"]],[57,"Maiya Varmam","Upper Arm",["Thadaval"]],[58,"Moli Varmam","Metacarpophalangeal Joint",["Amartthal"]],[59,"Mudakku Varmam","Elbow Joint",["Thadaval"]],[60,"Mundakathu Varmam","Upper Arm",["Amartthal"]],[61,"Mundu Varmam","Upper Arm",["Thadaval"]],[62,"Gurunaadi Varmam","Forearm",["Amartthal"]],[63,"Pachani Varmam","Forearm",["Thadaval"]],[64,"Pozhivu Varmam","Forearm",["Amartthal"]],[65,"Sorna Dhakshanai Kaalam","Palm",["Thadaval"]],[66,"Sundothari Varmam","Between Thumb and Index Finger",["Amartthal"]],[67,"Suundothari Varmam","Metacarpal Region",["Thadaval"]],[68,"Thiitha Varmam","Arm",["Amartthal"]],[69,"Thiruniitru Kaalam","Upper Arm",["Thadaval"]],[70,"Thuthikai Varmam","Wrist",["Amartthal"]],[71,"Kai Vellai Varmam","Palm Base",["Thadaval"]],[72,"Vishamanipantha Varmam","Forearm",["Amartthal"]],[73,"Muttu Varmam","Elbow",["Thattal"]],[74,"Sulluku Varmam","Shoulder Joint",["Thadaval"]],[75,"Kuurcham Varmam","Palm Region",["Amartthal"]],[76,"Oori Varmam","Arm",["Thadaval"]],[77,"Kuthirai Varmam","Elbow Region",["Amartthal"]],[78,"Aani Varmam","Forearm",["Thattal"]],[79,"Moorthi Kalam","Between Eyebrows and Nose",["Pressure Manipulation"]],[80,"Manthira Kalam","Infraorbital Region",["Pressure Manipulation"]],[81,"Mun Chuvadhi Varmam","Upper Forehead",["Thadaval"]],[82,"Pin Chuvadhi Varmam","Occipital Region",["Thadaval"]],[83,"Perichal Varmam","Posterior Ear Region",["Amartthal"]],[84,"Maarbu Thilartha Varmam","Mid Chest",["Amartthal"]],[85,"Vilavadappan Varmam","Lateral Chest",["Thadaval"]],[86,"Naabi Varmam","Umbilical Region",["Amartthal"]],[87,"Patchi Varmam","Head Region",["Thadaval"]],[88,"Paala Varmam","Facial Region",["Amartthal"]],[89,"Kampoori Kalam","Scalp Region",["Thadaval"]],[90,"Kadhir Varmam","Neck Side",["Amartthal"]],[91,"Ottu Varmam","Neck Region",["Pressure Manipulation"]],[92,"Urakka Kalam","Posterior Neck",["Thadaval"]],[93,"Chankuthiri Kalam","Shoulder Region",["Amartthal"]],[94,"Kandi Varmam","Chest Region",["Thadaval"]],[95,"Kumbidu Kalam","Palm Center",["Amartthal"]],[96,"Boomi Kalam","Foot Sole",["Thadaval"]],[97,"Thumbi Kaalam","Hand Region",["Azhutham"]],[98,"Kai Ketti Kaalam","Hand Joint",["Azhutham"]],[99,"Sadappirai Kaalam","Forearm Region",["Azhutham"]],[100,"Kilipirai Kaalam","Forearm Region",["Azhutham"]],[101,"Kilmoogha Varmam","Hand Region",["Azhutham"]],[102,"Poonuli Kaalam","Upper Limb",["Azhutham"]],[103,"Puyya Varmam","Arm Region",["Azhutham"]],[104,"Vilanghu Varmam","Upper Limb",["Azhutham"]],[105,"Sulyadi Varmam","Hand Region",["Azhutham"]],[106,"Suzhukku Varmam","Joint Region",["Azhutham"]],[107,"Nathilu Varmam","Upper Limb",["Azhutham"]],[108,"Kachai Kaalam","Waist Region",["Azhutham"]]]; // [id,name,region,[techniques]]
+const NUS="6e400001-b5a3-f393-e0a9-e50e24dcca9e",NUS_RX="6e400002-b5a3-f393-e0a9-e50e24dcca9e",NUS_TX="6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S={user:store.get("vc_user",null),patient:store.get("vc_patient",null),sessions:store.get("vc_sessions",[]),cur:null,live:null,series:[],seen:new Set(),mode:"WIFI",link:null,lastLine:0,demo:null,lastDur:0};
+
+/* ---------- views ---------- */
+function show(v){["vLogin","vPatient","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v))}
+function route(){ if(!S.user)show("vLogin"); else if(!S.patient){$("pracName").textContent="Signed in as "+S.user;show("vPatient")} else {$("hPatient").textContent=`${S.patient.name} · ${S.patient.age} · ${S.patient.gender} · ${S.patient.loc}`;show("vApp");renderSessions()} }
+$("fLogin").onsubmit=e=>{e.preventDefault();S.user=$("uName").value.trim();store.set("vc_user",S.user);route()};
+$("fPatient").onsubmit=e=>{e.preventDefault();S.patient={name:$("pName").value.trim(),age:$("pAge").value,gender:$("pGender").value,loc:$("pLoc").value.trim()};store.set("vc_patient",S.patient);route()};
+$("bPatient").onclick=()=>{S.patient=null;store.set("vc_patient",null);route()};
+$("bOut").onclick=()=>{disconnect();S.user=null;S.patient=null;store.set("vc_user",null);store.set("vc_patient",null);route()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));["live","sessions","conn"].forEach(t=>$("t"+t[0].toUpperCase()+t.slice(1)).classList.toggle("hide",t!==b.dataset.t))});
+function toast(t){const e=$("toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add("hide"),4000)}
+
+/* ---------- heatmap ---------- */
+function heatColor(v,max){if(v<15)return"#1e1e28";let n=Math.min(1,v/max),r=0,g=0,b=0,t;
+ if(n<.25){t=n/.25;g=255*t;b=255}else if(n<.5){t=(n-.25)/.25;g=255;b=255*(1-t)}else if(n<.75){t=(n-.5)/.25;r=255*t;g=255}else{t=(n-.75)/.25;r=255;g=255*(1-t)}
+ return`rgb(${r|0},${g|0},${b|0})`}
+const heat=$("heat");for(let i=0;i<36;i++)heat.appendChild(document.createElement("div"));
+$("scale").oninput=()=>{$("scaleV").textContent=$("scale").value;if(S.live)paint(S.live)};
+function gridHTML(m,max){return m.map(v=>`<div style="background:${heatColor(v,max)}"></div>`).join("")}
+
+/* ---------- parsing & ingest ---------- */
+function parse(line){let f=line.trim().split(","),sync=false;if(f[0]==="SYNC_ROW"){sync=true;f.shift()}
+ if(f.length<53||!/^\d+-\d+$/.test(f[0]))return null;
+ return{id:f[0],kind:f[1],rec:f[2]==="1",ts:f[3],endTs:f[4],elapsed:+f[5],frames:+f[6],sum:+f[7],max:+f[8],active:+f[9],mass:+f[10],pMax:+f[11],pSum:+f[12],pMass:+f[13],bat:+f[14],mode:f[15],status:f[16],m:f.slice(17,53).map(Number),sync}}
+function ingest(line){const p=parse(line);if(!p)return;
+ if(p.sync){if(p.kind==="SUMMARY"&&!S.seen.has(p.id)){S.seen.add(p.id);if(!S.sessions.some(s=>s.id===p.id)){S.sessions.unshift(sessionFrom(p,"SD card"));store.set("vc_sessions",S.sessions);renderSessions()}}return}
+ if(p.kind==="START"){if(S.seen.has(p.id))return;S.seen.add(p.id);begin(p);return}
+ if(p.kind==="SUMMARY"){if(S.seen.has(p.id))return;S.seen.add(p.id);finish(p);return}
+ S.live=p;paint(p);
+ if(p.rec){begin(p);accumulate(p)}else if(S.cur)finish(null)}
+function sessionFrom(p,via){return{id:p.id,patient:S.patient,practitioner:S.user,therapy:null,startTs:p.ts,endTs:p.endTs,dur:p.elapsed,frames:p.frames,peakMax:p.pMax,peakSum:p.pSum,peakMass:p.pMass,pm:Array(36).fill(0),series:[],via,mode:p.mode}}
+
+/* ---------- session lifecycle ---------- */
+function begin(p){if(S.cur)return;
+ S.cur={id:p.id,patient:S.patient,practitioner:S.user,therapy:null,startTs:p.ts,t0:Date.now(),frames:0,peakMax:0,peakSum:0,peakMass:0,pm:Array(36).fill(0),series:[],via:S.link||S.mode,mode:p.mode,_t:0};
+ renderTherapy();openTherapy()}
+function accumulate(p){const c=S.cur;if(!c)return;c.frames++;c.peakMax=Math.max(c.peakMax,p.max);c.peakSum=Math.max(c.peakSum,p.sum);c.peakMass=Math.max(c.peakMass,p.mass);
+ p.m.forEach((v,i)=>{if(v>c.pm[i])c.pm[i]=v});if(Date.now()-c._t>=1000){c._t=Date.now();c.series.push([p.elapsed,p.mass])}}
+function finish(sum){let c=S.cur;if(!c){if(!sum)return;c=sessionFrom(sum,S.link||S.mode)}
+ if(sum){c.dur=sum.elapsed;c.endTs=sum.endTs;c.frames=sum.frames||c.frames;c.peakMax=sum.pMax||c.peakMax;c.peakSum=sum.pSum||c.peakSum;c.peakMass=sum.pMass||c.peakMass}
+ else{c.dur=Math.round((Date.now()-c.t0)/1000);c.endTs=new Date().toLocaleString()}
+ delete c._t;delete c.t0;S.lastDur=c.dur;S.cur=null;S.sessions.unshift(c);store.set("vc_sessions",S.sessions);
+ $("mTherapy").classList.add("hide");renderTherapy();renderSessions();toast(`Session saved · ${fmt(c.dur)}`)}
+
+/* ---------- therapy popup ---------- */
+const dl=$("pts");POINTS.forEach(p=>{const o=document.createElement("option");o.value=`${p[0]}. ${p[1]} (${p[2]})`;dl.appendChild(o)});
+const findPoint=v=>POINTS.find(p=>v===`${p[0]}. ${p[1]} (${p[2]})`)||POINTS.find(p=>p[1].toLowerCase()===v.trim().toLowerCase());
+$("tPoint").oninput=()=>{const p=findPoint($("tPoint").value);$("tInfo").innerHTML=p?`<span class="chip">${esc(p[2])}</span>`+p[3].map(t=>`<span class="chip">${esc(t)}</span>`).join(""):""};
+function openTherapy(){$("tPoint").value="";$("tInfo").innerHTML="";$("mTherapy").classList.remove("hide");$("tPoint").focus()}
+$("fTherapy").onsubmit=e=>{e.preventDefault();const p=findPoint($("tPoint").value);
+ if(!p){toast("Pick a varmam point from the list, or choose Skip.");return}
+ if(S.cur)S.cur.therapy={type:$("tType").value,pointId:p[0],point:p[1],region:p[2],techniques:p[3]};
+ $("mTherapy").classList.add("hide");renderTherapy()};
+$("tSkip").onclick=()=>{if(S.cur)S.cur.therapy={type:$("tType").value,point:"Not specified",region:"",techniques:[]};$("mTherapy").classList.add("hide");renderTherapy()};
+function renderTherapy(){const c=S.cur,b=$("therapyBox");
+ if(!c){b.innerHTML='<p style="color:var(--mut);margin:0">No session running. Turn the therapy switch on to start.</p>';return}
+ const t=c.therapy;b.innerHTML=`<dl class="kv"><dt>Started</dt><dd>${esc(c.startTs)}</dd><dt>Therapy</dt><dd>${esc(t?t.type:"Not set")}</dd><dt>Point</dt><dd>${esc(t?t.point:"Not set")}${t&&t.region?" · "+esc(t.region):""}</dd></dl>`
+  +(t&&t.techniques.length?`<div class="chips">${t.techniques.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:"")+`<button class="btn ghost sm" style="margin-top:12px" id="bEdit">Edit therapy details</button>`;
+ $("bEdit").onclick=openTherapy}
+
+/* ---------- live paint ---------- */
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function paint(p){
+ const auto=$("auto").checked,max=auto?Math.max(100,...p.m):+$("scale").value;
+ [...heat.children].forEach((d,i)=>{d.style.background=heatColor(p.m[i],max);d.textContent=p.m[i]>=15?p.m[i]:""});
+ $("sum").textContent=p.sum;$("max").textContent=p.max;$("act").innerHTML=`${p.active}<span> / 36</span>`;
+ const over=p.sum>186;$("mass").innerHTML=over?"&gt;85<span> g</span>":`${p.mass.toFixed(1)}<span> g</span>`;$("massNote").innerHTML=over?'<span class="warn">Above calibrated range</span>':"&nbsp;";
+ $("bat").innerHTML=`${p.bat.toFixed(2)}<span> V</span>`;const pct=Math.max(0,Math.min(100,(p.bat-3.3)/.9*100));
+ $("batBar").style.width=pct+"%";$("batBar").style.background=p.bat<3.5?"#ef4444":"";$("batNote").textContent=p.bat<3.5?"Low — charge soon":`≈ ${pct|0}% (approx.)`;
+ $("hBat").textContent=`Battery ${p.bat.toFixed(2)} V`;
+ $("mode").textContent=p.mode;$("modeNote").textContent=S.link?`Dashboard via ${S.link}`:"";
+ const r=p.rec;$("recTag").innerHTML=`<span class="dot ${r?"rec":"on"}"></span>${r?"Recording":"Live"}`;
+ S.series.push([Date.now(),p.mass]);const cut=Date.now()-60000;while(S.series.length&&S.series[0][0]<cut)S.series.shift();drawChart()}
+setInterval(()=>{const on=!!S.cur;$("timer").textContent=fmt(on?Math.round((Date.now()-S.cur.t0)/1000):S.lastDur);$("timerSub").textContent=on?"Therapy switch is on":(S.lastDur?"Last session":"Switch is off")},250);
+function drawChart(){const cv=$("chart"),x=cv.getContext("2d"),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
+ x.strokeStyle="#d5e7da";x.fillStyle="#5d7565";x.font="11px Inter,sans-serif";
+ [0,42.5,85].forEach(v=>{const y=H-14-(v/90)*(H-24);x.beginPath();x.moveTo(30,y);x.lineTo(W,y);x.stroke();x.fillText(v,2,y+4)});
+ if(S.series.length<2)return;const now=Date.now();x.strokeStyle="#16a34a";x.lineWidth=2;x.beginPath();
+ S.series.forEach(([t,v],i)=>{const px=30+(1-(now-t)/60000)*(W-30),py=H-14-(Math.min(v,90)/90)*(H-24);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+
+/* ---------- sessions ---------- */
+function renderSessions(){$("sEmpty").classList.toggle("hide",S.sessions.length>0);
+ $("sRows").innerHTML=S.sessions.map((s,i)=>`<tr class="click" data-i="${i}" tabindex="0"><td>${esc(s.startTs)}</td><td>${esc(s.patient?.name||"—")}</td><td>${esc(s.therapy?.type||"—")}</td><td>${esc(s.therapy?.point||"—")}</td><td>${fmt(s.dur||0)}</td><td>${(+s.peakMass||0).toFixed(1)}</td><td>${esc(s.via)}</td></tr>`).join("");
+ document.querySelectorAll("#sRows tr").forEach(r=>{r.onclick=()=>detail(+r.dataset.i);r.onkeydown=e=>{if(e.key==="Enter")detail(+r.dataset.i)}})}
+function detail(i){const s=S.sessions[i],t=s.therapy;
+ $("dBody").innerHTML=`<h2>${esc(t?.point||"Session")}</h2><p style="color:var(--mut);margin:0">${esc(s.patient?.name||"")} · ${esc(s.startTs)}</p>
+ <div style="display:flex;gap:18px;margin-top:14px;flex-wrap:wrap"><div class="mini">${gridHTML(s.pm,Math.max(100,...s.pm,1))}</div>
+ <dl class="kv"><dt>Therapy</dt><dd>${esc(t?.type||"—")}</dd><dt>Region</dt><dd>${esc(t?.region||"—")}</dd><dt>Duration</dt><dd>${fmt(s.dur||0)}</dd><dt>Frames</dt><dd>${s.frames}</dd><dt>Peak max ADC</dt><dd>${s.peakMax}</dd><dt>Peak ADC sum</dt><dd>${s.peakSum}</dd><dt>Peak pressure</dt><dd>${(+s.peakMass).toFixed(1)} g</dd><dt>Device mode</dt><dd>${esc(s.mode)}</dd><dt>Practitioner</dt><dd>${esc(s.practitioner)}</dd></dl></div>
+ <p style="color:var(--mut);font-size:12px">Map shows the highest value each taxel reached during the session.</p>
+ <div style="display:flex;gap:8px"><button class="btn ghost sm red" style="color:#fff" id="dDel">Delete</button><button class="btn sm" style="margin-left:auto" id="dClose">Close</button></div>`;
+ $("mDetail").classList.remove("hide");$("dClose").onclick=()=>$("mDetail").classList.add("hide");
+ $("dDel").onclick=()=>{if(confirm("Delete this session permanently?")){S.sessions.splice(i,1);store.set("vc_sessions",S.sessions);renderSessions();$("mDetail").classList.add("hide")}}}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$("expJson").onclick=()=>download("varmam_sessions.json",JSON.stringify(S.sessions,null,1),"application/json");
+$("expCsv").onclick=()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+ const h="session_id,start,end,duration_s,patient,age,gender,location,practitioner,therapy,point,region,techniques,frames,peak_max_adc,peak_adc_sum,peak_mass_g,via,device_mode";
+ download("varmam_sessions.csv",[h,...S.sessions.map(s=>[s.id,s.startTs,s.endTs,s.dur,s.patient?.name,s.patient?.age,s.patient?.gender,s.patient?.loc,s.practitioner,s.therapy?.type,s.therapy?.point,s.therapy?.region,(s.therapy?.techniques||[]).join(";"),s.frames,s.peakMax,s.peakSum,(+s.peakMass).toFixed(2),s.via,s.mode].map(q).join(","))].join("\n"),"text/csv")};
+
+/* ---------- connections ---------- */
+let sel="WIFI",poll=null,port=null,reader=null,writer=null,bleDev=null,bleRx=null;const blk={};
+$("srv").value=location.protocol.startsWith("http")?location.origin:"http://localhost:5000";
+$("seg").querySelectorAll("button").forEach(b=>b.onclick=()=>{sel=b.dataset.m;$("seg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("cWifi").classList.toggle("hide",sel!=="WIFI");$("cUsb").classList.toggle("hide",sel!=="USB");$("cBle").classList.toggle("hide",sel!=="BLE")});
+function setLink(l){S.link=l;$("hDot").className="dot"+(l?" on":"");$("hLink").textContent=l?`Connected · ${l}`:"Not connected"}
+async function disconnect(){clearInterval(poll);poll=null;clearInterval(S.demo);S.demo=null;
+ try{await reader?.cancel()}catch{}try{writer?.releaseLock();await port?.close()}catch{}try{bleDev?.gatt?.disconnect()}catch{}
+ port=reader=writer=bleDev=bleRx=null;setLink(null)}
+async function send(cmd){const b=new TextEncoder().encode(cmd+"\n");try{if(writer)await writer.write(b);else if(bleRx)await bleRx.writeValueWithoutResponse(b)}catch(e){console.warn(e)}}
+$("bDisc").onclick=disconnect;
+$("bSd").onclick=async()=>{if(!S.link||S.link==="Demo")return toast("Connect via Wi-Fi, USB or Bluetooth first.");if(S.link==="Wi-Fi")return toast("Wi-Fi sync runs from the device. Switch it to USB or BLE to request SD sync.");await send("SYNC_SD");toast("SD sync requested")};
+$("bConn").onclick=async()=>{await disconnect();try{
+ if(sel==="WIFI"){const base=$("srv").value.replace(/\/$/,"");const r=await(await fetch(base+"/lines")).json();let cur=r.last;
+  poll=setInterval(async()=>{try{const d=await(await fetch(`${base}/lines?after=${cur}`)).json();cur=d.last;d.lines.forEach(ingest);setLink("Wi-Fi")}catch{setLink(null)}},200);setLink("Wi-Fi")}
+ else if(sel==="USB"){if(!navigator.serial)throw Error("Web Serial needs Chrome or Edge on localhost.");port=await navigator.serial.requestPort();await port.open({baudRate:115200});
+  const dec=new TextDecoderStream();port.readable.pipeTo(dec.writable);reader=dec.readable.getReader();writer=port.writable.getWriter();setLink("USB");send("MODE:USB");
+  (async()=>{let buf="";try{for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;let i;while((i=buf.indexOf("\n"))>=0){ingest(buf.slice(0,i));buf=buf.slice(i+1)}}}catch{}setLink(null)})()}
+ else{if(!navigator.bluetooth)throw Error("Web Bluetooth needs Chrome or Edge.");bleDev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS]}]});
+  const g=await bleDev.gatt.connect(),sv=await g.getPrimaryService(NUS),tx=await sv.getCharacteristic(NUS_TX);bleRx=await sv.getCharacteristic(NUS_RX);
+  await tx.startNotifications();tx.addEventListener("characteristicvaluechanged",e=>{const m=new TextDecoder().decode(e.target.value).trim().match(/^BLK\|(\d+)\|(\d+)\/(\d+)\|(.*)$/s);if(!m)return;
+   const o=blk[m[1]]||(blk[m[1]]={n:+m[3],p:{}});o.p[m[2]]=m[4];if(Object.keys(o.p).length===o.n){ingest(Array.from({length:o.n},(_,i)=>o.p[i+1]).join(""));delete blk[m[1]]}});
+  bleDev.addEventListener("gattserverdisconnected",()=>setLink(null));setLink("Bluetooth");send("MODE:BLE")}
+ toast("Connected")}catch(e){toast(e.message||"Could not connect");setLink(null)}};
+
+/* ---------- demo data ---------- */
+$("bDemo").onclick=async()=>{await disconnect();setLink("Demo");let n=0,t0=Date.now(),on=false,seq=0;const id=()=>`1-${++seq}`;
+ const row=(k,rec,p,extra={})=>[id(),k,rec?1:0,"2026/12/06 12:00:00",extra.end||"",extra.el||0,extra.fr||0,p.sum,p.max,p.act,p.mass.toFixed(2),extra.pm||0,extra.ps||0,(extra.pg||0).toFixed(2),(3.9-Math.min(.3,n/20000)).toFixed(2),"WIFI",k==="LIVE"?"Pressed":k,...p.m].join(",");
+ let pk={max:0,sum:0,mass:0};
+ S.demo=setInterval(()=>{n++;const ph=(n%400);const want=ph>40&&ph<300;
+  if(want&&!on){on=true;t0=Date.now();pk={max:0,sum:0,mass:0};ingest(row("START",1,{sum:0,max:0,act:0,mass:0,m:Array(36).fill(0)}))}
+  const cx=2.5+2*Math.sin(n/22),cy=2.5+2*Math.cos(n/31),amp=want?(60+40*Math.sin(n/9)):0,m=[];let sum=0,max=0,act=0;
+  for(let r=0;r<6;r++)for(let c=0;c<6;c++){const v=Math.max(0,Math.round(amp*Math.exp(-((r-cy)**2+(c-cx)**2)/1.6)*(want?1:0)));m.push(v);sum+=v;max=Math.max(max,v);if(v>15)act++}
+  const mass=sum?.4327*sum+4.4261:0,el=Math.round((Date.now()-t0)/1000);pk={max:Math.max(pk.max,max),sum:Math.max(pk.sum,sum),mass:Math.max(pk.mass,mass)};
+  ingest(row("LIVE",on,{sum,max,act,mass,m},{el:on?el:0,fr:n}));
+  if(!want&&on){on=false;ingest(row("SUMMARY",0,{sum:0,max:0,act:0,mass:0,m:Array(36).fill(0)},{el,fr:n,pm:pk.max,ps:pk.sum,pg:pk.mass,end:"2026/12/06 12:01:00"}))}},100);
+ toast("Demo running — the therapy popup appears after a few seconds")};
+
+route();
+</script></body></html>
